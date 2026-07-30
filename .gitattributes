@@ -1,0 +1,20 @@
+# Normalise line endings on commit, check out native on Windows.
+* text=auto
+
+# Source
+*.cs      text diff=csharp
+*.csproj  text
+*.sln     text eol=crlf
+*.xaml    text
+*.xml     text
+*.json    text
+*.md      text
+*.addin   text
+
+# Binary assets - never diff or normalise these.
+*.tiff binary
+*.tif  binary
+*.png  binary
+*.ico  binary
+*.dll  binary
+*.pdb  binary

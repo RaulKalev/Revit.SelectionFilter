@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>RK Tools - Selection Filter</Name>
+    <Assembly>SelectionFilter.dll</Assembly>
+    <FullClassName>SelectionFilter.App</FullClassName>
+    <ClientId>b7e4d219-3f6a-4c88-a21d-9f5e7c4b8d31</ClientId>
+    <VendorId>RKTOOLS</VendorId>
+    <VendorDescription>RK Tools</VendorDescription>
+  </AddIn>
+</RevitAddIns>

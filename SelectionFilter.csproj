@@ -1,0 +1,85 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+
+    <AssemblyName>SelectionFilter</AssemblyName>
+    <RootNamespace>SelectionFilter</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <NoWarn>CA1416</NoWarn>
+
+    <!--
+      A .NET 8 class library does not place package assemblies in its output folder, which
+      leaves Costura nothing to embed for the 2026 build. Making them copy-local lets Costura
+      pick them up; it then removes them again, so each target still produces a single
+      self-contained SelectionFilter.dll.
+    -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Fody" Version="6.8.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Costura.Fody" Version="6.0.0">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="MaterialDesignColors" Version="5.2.1" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.2.1" />
+
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="ricaun.Revit.UI" Version="0.7.1" />
+  </ItemGroup>
+
+  <!-- Revit 2024 (NET 4.8) -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="Autodesk.Revit.SDK" Version="2024.*" IncludeAssets="build; compile" PrivateAssets="All" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Data.DataSetExtensions" />
+  </ItemGroup>
+
+  <!-- Revit 2026 (NET 8.0) -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <PackageReference Include="Autodesk.Revit.SDK" Version="2026.*" IncludeAssets="build; compile" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\SelectionFilter.tiff" />
+    <Resource Include="Assets\Dark - SelectionFilter.tiff" />
+    <Resource Include="Assets\Light - SelectionFilter.tiff" />
+  </ItemGroup>
+
+  <!--
+    Release builds are Authenticode-signed. The certificate location and password come from
+    environment variables so that no credential is committed to source control:
+
+      setx RKTOOLS_CERT_PATH     "C:\path\to\RKToolsCert.pfx"
+      setx RKTOOLS_CERT_PASSWORD "your-password"
+
+    When either is missing the build still succeeds, but emits a warning and leaves the
+    assembly unsigned. SignToolPath can be overridden if the Windows SDK lives elsewhere.
+  -->
+  <PropertyGroup>
+    <RKToolsCertPath Condition="'$(RKToolsCertPath)' == ''">$(RKTOOLS_CERT_PATH)</RKToolsCertPath>
+    <RKToolsCertPassword Condition="'$(RKToolsCertPassword)' == ''">$(RKTOOLS_CERT_PASSWORD)</RKToolsCertPassword>
+    <SignToolPath Condition="'$(SignToolPath)' == ''">C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe</SignToolPath>
+  </PropertyGroup>
+
+  <Target Name="SignBuild" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' AND '$(TargetPath)' != ''">
+    <Warning
+      Condition="'$(RKToolsCertPath)' == '' OR '$(RKToolsCertPassword)' == ''"
+      Text="Release build is NOT signed. Set RKTOOLS_CERT_PATH and RKTOOLS_CERT_PASSWORD to enable Authenticode signing." />
+
+    <!-- EchoOff keeps the password out of the build log. -->
+    <Exec
+      Condition="'$(RKToolsCertPath)' != '' AND '$(RKToolsCertPassword)' != '' AND Exists('$(RKToolsCertPath)') AND Exists('$(SignToolPath)')"
+      EchoOff="true"
+      Command="&quot;$(SignToolPath)&quot; sign /f &quot;$(RKToolsCertPath)&quot; /p &quot;$(RKToolsCertPassword)&quot; /tr http://timestamp.digicert.com /td SHA256 /fd SHA256 &quot;$(TargetPath)&quot;" />
+  </Target>
+
+</Project>
