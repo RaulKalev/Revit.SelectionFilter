@@ -124,19 +124,6 @@ The build produces one self-contained assembly per target framework:
 - `bin/Release/net48/SelectionFilter.dll` – for Revit 2024
 - `bin/Release/net8.0-windows/SelectionFilter.dll` – for Revit 2026
 
-### Code signing
-
-Release builds are Authenticode-signed. The certificate and its password are read from
-environment variables so that no credential is stored in the repository:
-
-```powershell
-setx RKTOOLS_CERT_PATH     "C:\path\to\RKToolsCert.pfx"
-setx RKTOOLS_CERT_PASSWORD "your-password"
-```
-
-Without them the build still succeeds, emits a warning, and leaves the assembly unsigned.
-Override `SignToolPath` if the Windows SDK is installed elsewhere.
-
 ## Installation
 
 Each target framework builds to a **single self-contained `SelectionFilter.dll`** — Costura

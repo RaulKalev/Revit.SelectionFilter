@@ -33,8 +33,7 @@ ehthumbs.db
 Desktop.ini
 .DS_Store
 
-## Signing material - never commit certificates or keys.
-## The signing password is supplied via the RKTOOLS_CERT_PASSWORD environment variable.
+## Certificates and keys - never commit these.
 *.pfx
 *.p12
 *.snk

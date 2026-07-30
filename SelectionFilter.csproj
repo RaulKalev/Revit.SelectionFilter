@@ -54,32 +54,4 @@
     <Resource Include="Assets\Light - SelectionFilter.tiff" />
   </ItemGroup>
 
-  <!--
-    Release builds are Authenticode-signed. The certificate location and password come from
-    environment variables so that no credential is committed to source control:
-
-      setx RKTOOLS_CERT_PATH     "C:\path\to\RKToolsCert.pfx"
-      setx RKTOOLS_CERT_PASSWORD "your-password"
-
-    When either is missing the build still succeeds, but emits a warning and leaves the
-    assembly unsigned. SignToolPath can be overridden if the Windows SDK lives elsewhere.
-  -->
-  <PropertyGroup>
-    <RKToolsCertPath Condition="'$(RKToolsCertPath)' == ''">$(RKTOOLS_CERT_PATH)</RKToolsCertPath>
-    <RKToolsCertPassword Condition="'$(RKToolsCertPassword)' == ''">$(RKTOOLS_CERT_PASSWORD)</RKToolsCertPassword>
-    <SignToolPath Condition="'$(SignToolPath)' == ''">C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe</SignToolPath>
-  </PropertyGroup>
-
-  <Target Name="SignBuild" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' AND '$(TargetPath)' != ''">
-    <Warning
-      Condition="'$(RKToolsCertPath)' == '' OR '$(RKToolsCertPassword)' == ''"
-      Text="Release build is NOT signed. Set RKTOOLS_CERT_PATH and RKTOOLS_CERT_PASSWORD to enable Authenticode signing." />
-
-    <!-- EchoOff keeps the password out of the build log. -->
-    <Exec
-      Condition="'$(RKToolsCertPath)' != '' AND '$(RKToolsCertPassword)' != '' AND Exists('$(RKToolsCertPath)') AND Exists('$(SignToolPath)')"
-      EchoOff="true"
-      Command="&quot;$(SignToolPath)&quot; sign /f &quot;$(RKToolsCertPath)&quot; /p &quot;$(RKToolsCertPassword)&quot; /tr http://timestamp.digicert.com /td SHA256 /fd SHA256 &quot;$(TargetPath)&quot;" />
-  </Target>
-
 </Project>
